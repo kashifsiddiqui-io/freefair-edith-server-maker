@@ -13,6 +13,20 @@ npm run build
 npm test
 ```
 
+## Install in a different project
+
+The [CLI archive](packages/edith-server-maker-0.9.0.tgz) is included in the repository ZIP under `packages/`. Open your own project folder in Terminal and install it using its actual path
+
+```sh
+npm install --save-dev /path/to/edith-server-maker-0.9.0.tgz
+npx freefair init
+npm run build
+npx freefair deploy --dir dist --ttl 60
+npx freefair status
+```
+
+The archive also provides `npx edith`. No global installation is needed. The commands in the next section work directly in the cloned FreeFair repository.
+
 ## 2. Publish a one-hour preview
 
 ```sh

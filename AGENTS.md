@@ -8,3 +8,5 @@ Read `SKILL.md` and `SETUP.md` for the workflow.
 - Report the actual provider URL and expiry. Dropage manages public expiry. Files are retained by the provider for 30 days.
 - Use `export` for offline HTML. Keep `.freefair` local.
 - Cloudflare and Netlify can be used separately by the project owner. Legacy Netlify cleanup supports drafts created before the switch.
+
+The standalone CLI archive is `packages/edith-server-maker-0.9.0.tgz`. For another project, install the archive locally with npm, run `npx freefair init`, then use `npx freefair deploy --dir dist --ttl 60` after building. Rebuild the archive with `npm run package:cli` whenever the CLI changes.

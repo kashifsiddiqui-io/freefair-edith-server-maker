@@ -26,6 +26,20 @@ npm run freefair -- watch --until-idle
 
 Use `--dir dist` to select a built folder instead. Without a URL or directory, the CLI builds and uploads the configured source directory.
 
+## Install the CLI in another project
+
+The repository includes [edith-server-maker-0.9.0.tgz](packages/edith-server-maker-0.9.0.tgz). Download the repository ZIP or clone it to obtain the archive. In your own project folder, use the archive’s actual path
+
+```sh
+npm install --save-dev /path/to/edith-server-maker-0.9.0.tgz
+npx freefair init
+npm run build
+npx freefair deploy --dir dist --ttl 60
+npx freefair status
+```
+
+The installed commands are `freefair`, `edith` and `edith-server-maker`. For this repository, use the npm scripts above without installing the archive. Rebuild the archive with `npm run package:cli`.
+
 ## Dropage public preview
 
 ```sh

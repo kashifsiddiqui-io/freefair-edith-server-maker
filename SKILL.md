@@ -11,6 +11,10 @@ description: Build and share a static frontend using a temporary Dropage URL or 
 4. Verify the returned URL loads. Report the actual URL, preview ID and provider expiry time. Use `npm run freefair -- status` to see recorded previews.
 5. For offline sharing use `npm run freefair -- export --dir dist`. The local watcher cleans local exports while running.
 
+## CLI package
+
+The installable archive is included at `packages/edith-server-maker-0.9.0.tgz`. In another project, install it with `npm install --save-dev /path/to/edith-server-maker-0.9.0.tgz`, run `npx freefair init`, then `npx freefair deploy --dir dist --ttl 60` after building. The `edith` alias is also available. Rebuild the archive in this repository with `npm run package:cli`.
+
 ## Provider and expiry
 
 The default public deployment provider is Dropage. No Netlify deployment or account is required for new previews. The provider assigns the random string and serves the files at `https://dropage.online/<id>/`. Do not invent a FreeFair subdomain.
