@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { mkdir, mkdtemp, rm, writeFile, readFile, open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -42,7 +42,19 @@ async function startWatch(config, netlify=false) {
 
 async function main() {
   if(command==='help' || command==='--help') {
-    console.log('freefair deploy [--url http://localhost:PORT/ | --dir dist] [--ttl 60]\nfreefair dev --share\nfreefair status|watch [--until-idle]\nfreefair preview [--dir dist | --url http://localhost:PORT/] [--ttl 60]\nDeploy and preview upload static files to Dropage. Use export for offline HTML.');
+    console.log('freefair init [--dir dist] [--config FILE]\nfreefair deploy [--url http://localhost:PORT/ | --dir dist] [--ttl 60]\nfreefair dev --share\nfreefair status|watch [--until-idle]\nfreefair preview [--dir dist | --url http://localhost:PORT/] [--ttl 60]\nDeploy and preview upload static files to Dropage. Use export for offline HTML.');
+    return;
+  }
+  if(command==='init') {
+    const file=resolve(options.config || 'freefair.config.json');
+    await mkdir(dirname(file),{recursive:true});
+    try {
+      await writeFile(file,JSON.stringify({sourceDirectory:options.dir || 'dist',ttlMinutes:60},null,2)+'\n',{flag:'wx'});
+      console.log('Created '+file);
+    } catch(error) {
+      if(error.code!=='EEXIST') throw error;
+      console.log('Configuration already exists: '+file);
+    }
     return;
   }
   const config=await loadConfig(options.config || 'freefair.config.json');

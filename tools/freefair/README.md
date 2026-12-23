@@ -1,14 +1,32 @@
-# FreeFair preview CLI
+# Edith Server Maker CLI
+
+Requires Node.js 20 or newer. The package provides the `freefair`, `edith` and `edith-server-maker` commands.
+
+## Install the supplied archive
 
 ```sh
-npm run freefair -- deploy --dir dist --ttl 60
-npm run freefair -- deploy --url http://localhost:5173/ --ttl 60
-npm run freefair -- status
-npm run freefair -- export --dir dist
+npm install --save-dev /path/to/edith-server-maker-0.9.0.tgz
+npx freefair init
 ```
 
-Deploy and preview upload the selected static files as a ZIP to Dropage. The service returns the public URL and expiry. No Netlify CLI is needed for new previews.
+Run these commands in the project folder. Replace the archive path with its actual location. Initialization creates `freefair.config.json` and preserves an existing configuration.
 
-Supported lifetimes in minutes are 60, 360, 1440, 10080 and 20160. Dropage limits archives to 30 MB and 50 files. Public links expire at the provider's scheduled time. Uploaded files are retained for 30 days after upload.
+## Publish a public preview
 
-Export creates a portable HTML file locally. An optional viewer link requires an explicitly configured hosted `viewerUrl`. The local watcher removes expired local exports while running.
+```sh
+npm run build
+npx freefair deploy --dir dist --ttl 60
+npx freefair status
+```
+
+For a running local static page use `npx freefair deploy --url http://localhost:5173/ --ttl 60`. Dropage receives the selected frontend ZIP and returns a public URL and expiry. Public uploads are visible to anyone with the link. Dropage retains uploaded files for 30 days after upload.
+
+## Offline export
+
+```sh
+npx freefair export --dir dist
+```
+
+This creates a portable HTML file locally. The local watcher cleans expired local exports while the computer runs.
+
+In the full FreeFair repository, the CLI also runs directly with `npm run freefair -- deploy --dir dist --ttl 60`. No global install is needed.

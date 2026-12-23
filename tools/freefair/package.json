@@ -1,11 +1,13 @@
 {
-  "name": "freefair-preview-cli",
-  "version": "0.8.0",
+  "name": "edith-server-maker",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "Deploy static Dropage previews or export portable HTML.",
   "bin": {
-    "freefair": "./cli.js"
+    "freefair": "./cli.js",
+    "edith": "./cli.js",
+    "edith-server-maker": "./cli.js"
   },
   "files": [
     "cli.js",
