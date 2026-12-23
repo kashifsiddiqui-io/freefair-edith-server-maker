@@ -4,7 +4,7 @@
 ![Portable export](https://img.shields.io/badge/Preview-portable_HTML-292524?style=flat-square)
 ![Node](https://img.shields.io/badge/Node-20%2B-292524?style=flat-square)
 
-Preview Studio is a static HTML, CSS and JavaScript site. The separate Node CLI exports a running local page or built directory as a portable HTML file. It makes no Netlify deployment or API call.
+Preview Studio is a static HTML, CSS and JavaScript site. The separate Node CLI exports portable HTML or creates an explicitly requested Netlify draft.
 
 ## Start here
 
@@ -26,6 +26,18 @@ npm run freefair -- watch --until-idle
 
 A successful URL is remembered locally. Use `--dir dist` to select a built folder instead. Without a configured URL, the CLI builds and exports the configured source directory.
 
+## Netlify preview
+
+Install and sign in to the Netlify CLI using your own account, then choose an existing site.
+
+```sh
+npm run build
+npm run freefair -- preview --site freefair1 --dir dist --ttl 60
+npm run freefair -- status
+```
+
+For a running static page use `--url http://localhost:5173/` in place of `--dir dist`. The CLI prints the actual draft URL and scheduled cleanup time. Keep the computer and watcher running. Deletion is retried if it fails and may occur later than scheduled. Netlify usage can consume credits. The production site is unchanged.
+
 ## Share the result
 
 Each export receives an automatic 12-character lowercase alphanumeric preview ID, such as `k7m2p9x4a6bc`. Its filename is `<id>.html`. The CLI prints the ID and a **Portable HTML** file path. Copy that file to your recipient. It opens directly in a browser and includes the supported static assets.
@@ -38,7 +50,7 @@ The link contains the snapshot itself. The viewer stops displaying it after the 
 
 This CLI cannot create `randomtext.freefair1.netlify.app`. Netlify controls the `netlify.app` domain, and the existing site name does not grant control of nested subdomains. A static site cannot provision new hostnames.
 
-No Netlify deploy, login, API call or credit purchase is performed by this CLI. Hosting a viewer on Netlify, serving it to visitors, or deploying changes can still use Netlify resources under the applicable plan. Use the portable HTML file when no hosting usage is acceptable.
+The portable export command performs no Netlify deploy or API call. The explicit preview command uses your signed-in Netlify CLI. Hosting a viewer on Netlify, serving it to visitors, or deploying changes can still use Netlify resources under the applicable plan. Use the portable HTML file when no hosting usage is acceptable.
 
 ## Architecture
 

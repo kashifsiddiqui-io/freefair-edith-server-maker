@@ -27,6 +27,18 @@ npm run freefair -- deploy --url http://localhost:5173/ --name my-project
 
 The CLI automatically assigns a 12-character preview ID. Copy the printed **Portable HTML** file to share it. The ID does not create a public subdomain. No Netlify account or deployment is needed. To export a build directly, use `npm run freefair -- deploy --dir dist`.
 
+## Netlify draft preview
+
+Install the official Netlify CLI and sign in with an account that can deploy to your existing site. Then run
+
+```sh
+npm run build
+npm run freefair -- preview --site freefair1 --dir dist --ttl 60
+npm run freefair -- status
+```
+
+The CLI prints a public draft URL. Keep the Mac awake and the watcher running for scheduled deletion. Check `.freefair/netlify-watch.log` if cleanup fails. Netlify may charge credits for usage. The production URL stays unchanged.
+
 ## Optional viewer links
 
 The CLI writes an optional `.url.txt` file containing a compressed snapshot in the URL fragment. It works only if the configured `viewerUrl` already hosts the supplied `share.html`. The default FreeFair viewer has not been deployed by this project. Hosting and traffic can incur costs at the chosen host.
