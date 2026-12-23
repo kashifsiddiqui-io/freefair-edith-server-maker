@@ -15,3 +15,11 @@
 3. Open the built page and exercise the command buttons.
 4. If the separate Edith CLI is available, create a local preview and inspect its printed expiry.
 5. Commit source and generated output together.
+
+## Editorial redesign
+
+- Applied the supplied light editorial direction with local Inter and Cormorant Garamond fonts.
+- Added responsive navigation, command selection, copy feedback and expandable preview notes.
+- Published the built `dist/` to the existing `freefair1` Netlify project.
+- Verified the live HTML and assets. Netlify adds an HTML comment at the edge.
+- The Edith monitor covers local previews only.

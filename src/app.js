@@ -7,7 +7,6 @@ const commands = {
 const command = document.querySelector('#command');
 const feedback = document.querySelector('#feedback');
 const tabs = document.querySelectorAll('[data-command]');
-
 for (const tab of tabs) {
   tab.addEventListener('click', () => {
     command.textContent = commands[tab.dataset.command];
@@ -24,3 +23,16 @@ document.querySelector('#copy').addEventListener('click', async () => {
     feedback.textContent = 'Select the commands above to copy.';
   }
 });
+
+const menu = document.querySelector('.menu-toggle');
+const nav = document.querySelector('#site-nav');
+menu.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  menu.setAttribute('aria-expanded', String(open));
+});
+for (const link of nav.querySelectorAll('a')) {
+  link.addEventListener('click', () => {
+    nav.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+  });
+}

@@ -12,6 +12,8 @@
   <img alt="CLI reference 0.3.0" src="https://img.shields.io/badge/CLI_reference-0.3.0-31584e?style=flat-square">
 </p>
 
+**Live demo:** [freefair1.netlify.app](https://freefair1.netlify.app/) · [Command reference](https://freefair1.netlify.app/#commands)
+
 **Preview Studio** is a responsive static guide to building a FreeFair site and reviewing it with the separately supplied Edith Server Maker CLI. Explore commands in the browser, copy them to your terminal, and build a portable `dist/` folder.
 
 For Mac installation, screenshots and the full CLI walkthrough, see [SETUP.md](SETUP.md).
@@ -56,7 +58,7 @@ npx --offline freefair watch --until-idle
 
 The CLI prints a local URL and an expiry timestamp. Its local mediator serves a preview for 60 minutes and cleans up expired content while running. Keep the computer and mediator running for cleanup. The branded `*.preview.freefair.localhost` address is a local demonstration; use the printed loopback URL if your browser cannot resolve it.
 
-The CLI does not provide public hosting or deploy to Netlify. A public URL and timed public deletion require a separate hosting service.
+The CLI does not provide public hosting or deploy to Netlify. The [public demo](https://freefair1.netlify.app/) is a separate static deployment of `dist/` and has no automatic one-hour expiry. Public timed previews require a separate service.
 
 ## Architecture
 
@@ -105,10 +107,11 @@ Open `examples/hello/index.html` for a minimal page. The main studio also demons
 
 ## Project boundaries
 
-The repository contains no application backend, database, account flow, payment integration or hosted deployment configuration. The build scripts use Node.js locally. The separate Edith CLI has its own local mediator and lifecycle.
+The repository contains no application backend, database, account flow or payment integration. The public demo is a static Netlify deployment of `dist/`. Local Edith previews remain separate. The build scripts use Node.js locally. The separate Edith CLI has its own local mediator and lifecycle.
 
 ## Further reading
 
 - [Architecture](docs/architecture.md)
 - [Implementation notes](docs/implementation-notes.md)
 - [Project skill](SKILL.md)
+- [Design notes](DESIGN.md)

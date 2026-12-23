@@ -14,6 +14,10 @@ This guide walks through building Preview Studio, viewing it on a Mac, and using
 
 The CLI archive is not included in this frontend repository. Obtain it from the supplied `freefair1-ready/cli/` folder or the matching `edith-mvp` package materials. The repository itself has no application backend.
 
+## View the public demo
+
+Open [FreeFair Preview Studio](https://freefair1.netlify.app/) or jump to the [command reference](https://freefair1.netlify.app/#commands). The public demo is a static site. Edith CLI previews use separate local URLs.
+
 ## 1. Open the repository
 
 On your Mac, open Terminal using Spotlight (Command–Space, then type **Terminal**). Clone the project and enter its folder.
@@ -60,9 +64,9 @@ npx --offline freefair deploy --dir dist
 
 The CLI prints a **Preview** URL, a branded local URL and an expiry timestamp. Open the printed loopback URL in your browser. The preview lasts one hour from creation while the local mediator is available.
 
-The earlier Studio demonstration used this command reference URL
+The redesign’s local Edith demonstration used this command reference URL
 
-[http://127.0.0.1:14318/p/f6b10e64-b52b-480c-8e4b-f336e461a9de/#commands](http://127.0.0.1:14318/p/f6b10e64-b52b-480c-8e4b-f336e461a9de/#commands)
+[http://127.0.0.1:14318/p/b1c1dcb9-49bf-433a-a99c-61df6331689d/#commands](http://127.0.0.1:14318/p/b1c1dcb9-49bf-433a-a99c-61df6331689d/#commands)
 
 This address works only on the computer running that preview and expires. Create a fresh preview and append `#commands` to its printed URL to open the command section.
 
