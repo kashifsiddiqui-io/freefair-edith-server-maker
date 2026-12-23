@@ -1,4 +1,4 @@
-# FreeFair Edith Server Maker
+# FreeFair Deploy Maker
 
 <p>
   <img alt="Frontend only" src="https://img.shields.io/badge/Frontend-only-87dec5?style=for-the-badge">
