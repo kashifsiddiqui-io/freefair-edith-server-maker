@@ -14,6 +14,8 @@
 
 **Preview Studio** is a responsive static guide to building a FreeFair site and reviewing it with the separately supplied Edith Server Maker CLI. Explore commands in the browser, copy them to your terminal, and build a portable `dist/` folder.
 
+For Mac installation, screenshots and the full CLI walkthrough, see [SETUP.md](SETUP.md).
+
 ## Quick start
 
 Requires Node.js 20 or later for the build scripts. No dependencies need to be installed.
