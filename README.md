@@ -4,7 +4,7 @@
 ![Portable export](https://img.shields.io/badge/Preview-portable_HTML-292524?style=flat-square)
 ![Node](https://img.shields.io/badge/Node-20%2B-292524?style=flat-square)
 
-Preview Studio is a static HTML, CSS and JavaScript site. The separate Node CLI exports portable HTML or creates an explicitly requested Netlify draft.
+Preview Studio is a static HTML, CSS and JavaScript site. The separate Node CLI creates temporary Dropage previews or portable HTML exports.
 
 ## Start here
 
@@ -13,64 +13,50 @@ Requires Node.js 20 or newer. The included development viewer also uses Python 3
 ```sh
 npm run build
 npm test
-npm run freefair -- dev --share --name my-project
+npm run freefair -- dev --share
 ```
 
-The development wrapper reads the localhost URL printed by the project's dev command and exports it. For an already-running page, supply its URL once.
+The development wrapper reads the localhost URL printed by the project's dev command and uploads a public Dropage preview. For an already-running page, supply its URL once.
 
 ```sh
-npm run freefair -- deploy --url http://localhost:5173/ --name my-project
+npm run freefair -- deploy --url http://localhost:5173/ --ttl 60
 npm run freefair -- status
 npm run freefair -- watch --until-idle
 ```
 
-A successful URL is remembered locally. Use `--dir dist` to select a built folder instead. Without a configured URL, the CLI builds and exports the configured source directory.
+Use `--dir dist` to select a built folder instead. Without a URL or directory, the CLI builds and uploads the configured source directory.
 
-## Netlify preview
-
-Install and sign in to the Netlify CLI using your own account, then choose an existing site.
+## Dropage public preview
 
 ```sh
 npm run build
-npm run freefair -- preview --site freefair1 --dir dist --ttl 60
+npm run freefair -- deploy --dir dist --ttl 60
 npm run freefair -- status
 ```
 
-For a running static page use `--url http://localhost:5173/` in place of `--dir dist`. The CLI prints the actual draft URL and scheduled cleanup time. Keep the computer and watcher running. Deletion is retried if it fails and may occur later than scheduled. Netlify usage can consume credits. The production site is unchanged.
+The CLI uploads the selected static files to Dropage. For an already-running local static page, use `--url http://localhost:5173/` instead of `--dir dist`. Dropage returns a public URL such as `https://dropage.online/<id>/` and an expiry time.
 
-## Share the result
+Dropage offers 1h, 6h, 24h, 7d and 14d links. Its documented limit is 30 MB and 50 archive files. Public links expire at the provider's scheduled time. Files are retained for 30 days after upload. No Netlify deployment is made for new previews.
 
-Each export receives an automatic 12-character lowercase alphanumeric preview ID, such as `k7m2p9x4a6bc`. Its filename is `<id>.html`. The CLI prints the ID and a **Portable HTML** file path. Copy that file to your recipient. It opens directly in a browser and includes the supported static assets.
+## Offline sharing
 
-The CLI can also write a compressed viewer link to a `.url.txt` file. It points to the configured `viewerUrl`, which defaults to `https://freefair1.netlify.app/share.html`. **That viewer is not deployed by this project and the default URL is not currently verified as live.** A host must already serve `share.html` for the link to work. Long links may be truncated by messaging apps. The CLI does not contact the viewer host.
+```sh
+npm run freefair -- export --dir dist
+```
 
-The link contains the snapshot itself. The viewer stops displaying it after the encoded time, but anyone with the link can retain or decode the content. This is not server-enforced deletion. Edith's local watcher removes generated local exports after the chosen period while it runs. Copies sent elsewhere remain.
-
-## Domain and cost limits
-
-This CLI cannot create `randomtext.freefair1.netlify.app`. Netlify controls the `netlify.app` domain, and the existing site name does not grant control of nested subdomains. A static site cannot provision new hostnames.
-
-The portable export command performs no Netlify deploy or API call. The explicit preview command uses your signed-in Netlify CLI. Hosting a viewer on Netlify, serving it to visitors, or deploying changes can still use Netlify resources under the applicable plan. Use the portable HTML file when no hosting usage is acceptable.
+The CLI prints a portable HTML file. Its local watcher removes expired local exports while the computer is running. An optional compressed viewer link requires an explicitly configured `viewerUrl` hosting `share.html`. Shared copies may persist.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A["Local page or dist"] --> B["FreeFair static bundle"]
-    B --> C["Portable HTML file"]
-    B --> D["Optional compressed viewer link"]
-    B --> E["Edith local cleanup watcher"]
+    A["Local page or dist"] --> B["FreeFair CLI"]
+    B --> C["Dropage ZIP upload"]
+    C --> D["Public URL"]
+    B --> E["Portable HTML"]
 ```
 
-| Path | Purpose |
-| --- | --- |
-| `src/` | Editable static Studio and optional `share.html` viewer |
-| `dist/` | Generated static files |
-| `tools/freefair/` | Local export CLI and tests |
-| `freefair.config.json` | Export settings and optional viewer address |
-| `SETUP.md` | Mac setup and troubleshooting |
-| `SKILL.md` | Agent workflow |
-| `AGENTS.md` | Instructions for coding agents |
+See [SETUP.md](SETUP.md), [SKILL.md](SKILL.md) and [AGENTS.md](AGENTS.md) for the workflow. The frontend lives in `src/` and builds into `dist/`. The CLI lives in `tools/freefair/`.
 
 ## Checks
 
