@@ -1,0 +1,12 @@
+{
+  "name": "freefair-edith-server-maker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A static FreeFair preview studio for the Edith Server Maker workflow.",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/check.js"
+  },
+  "engines": { "node": ">=20" }
+}

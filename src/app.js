@@ -1,0 +1,26 @@
+const commands = {
+  build: 'npm run build\nnpm test',
+  preview: 'npx --offline freefair deploy --dir dist',
+  monitor: 'npx --offline freefair status\nnpx --offline freefair watch --until-idle'
+};
+
+const command = document.querySelector('#command');
+const feedback = document.querySelector('#feedback');
+const tabs = document.querySelectorAll('[data-command]');
+
+for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+    command.textContent = commands[tab.dataset.command];
+    feedback.textContent = '';
+    for (const item of tabs) item.setAttribute('aria-pressed', String(item === tab));
+  });
+}
+
+document.querySelector('#copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(command.textContent);
+    feedback.textContent = 'Copied';
+  } catch {
+    feedback.textContent = 'Select the commands above to copy.';
+  }
+});

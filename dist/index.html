@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FreeFair Preview Studio, a static guide to the Edith Server Maker local preview workflow.">
+  <title>FreeFair — Preview Studio</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top shell">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">F</span> FreeFair</a>
+    <nav aria-label="Main navigation"><a href="#workflow">Workflow</a><a href="#commands">Commands</a></nav>
+    <span class="pill">Preview Studio</span>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> EDITH SERVER MAKER</p>
+        <h1>Build. Preview.<br><em>Review.</em></h1>
+        <p class="intro">A static workspace for exploring the FreeFair local preview workflow.</p>
+        <a class="primary" href="#commands">Explore commands <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <div class="orbit"><div class="core">F</div></div>
+        <span class="visual-label">FREEFAIR / STUDIO</span>
+      </div>
+    </section>
+    <section class="section" id="workflow">
+      <p class="eyebrow">01 / WORKFLOW</p>
+      <h2>From source to local preview</h2>
+      <div class="cards">
+        <article><span class="num">01</span><h3>Build</h3><p>Copy the HTML, CSS and JavaScript from <code>src/</code> into <code>dist/</code>.</p></article>
+        <article><span class="num">02</span><h3>Preview</h3><p>Use the separately installed FreeFair CLI to create a local preview.</p></article>
+        <article><span class="num">03</span><h3>Monitor</h3><p>Run Edith's watch command in a terminal to follow local expiry and cleanup.</p></article>
+      </div>
+    </section>
+    <section class="section" id="commands">
+      <p class="eyebrow">02 / COMMANDS</p>
+      <h2>Command reference</h2>
+      <div class="terminal">
+        <div class="tabs" aria-label="Command examples">
+          <button type="button" data-command="build" aria-pressed="true">Build</button>
+          <button type="button" data-command="preview" aria-pressed="false">Preview</button>
+          <button type="button" data-command="monitor" aria-pressed="false">Monitor</button>
+        </div>
+        <pre><code id="command">npm run build
+npm test</code></pre>
+        <button type="button" class="copy" id="copy">Copy commands</button>
+        <span id="feedback" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+    <aside class="notice"><strong>Local preview scope</strong><p>This website is static. The external Edith CLI runs the local mediator and monitoring. This page does not create public URLs or display live status.</p></aside>
+  </main>
+  <footer class="shell">FreeFair <span>·</span> Edith Server Maker</footer>
+</body>
+</html>
