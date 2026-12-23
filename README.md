@@ -28,7 +28,7 @@ A successful URL is remembered locally. Use `--dir dist` to select a built folde
 
 ## Share the result
 
-The CLI prints a **Portable HTML** file path. Copy that file to your recipient. It opens directly in a browser and includes the supported static assets.
+Each export receives an automatic 12-character lowercase alphanumeric preview ID, such as `k7m2p9x4a6bc`. Its filename is `<id>.html`. The CLI prints the ID and a **Portable HTML** file path. Copy that file to your recipient. It opens directly in a browser and includes the supported static assets.
 
 The CLI can also write a compressed viewer link to a `.url.txt` file. It points to the configured `viewerUrl`, which defaults to `https://freefair1.netlify.app/share.html`. **That viewer is not deployed by this project and the default URL is not currently verified as live.** A host must already serve `share.html` for the link to work. Long links may be truncated by messaging apps. The CLI does not contact the viewer host.
 
@@ -58,6 +58,7 @@ flowchart LR
 | `freefair.config.json` | Export settings and optional viewer address |
 | `SETUP.md` | Mac setup and troubleshooting |
 | `SKILL.md` | Agent workflow |
+| `AGENTS.md` | Instructions for coding agents |
 
 ## Checks
 

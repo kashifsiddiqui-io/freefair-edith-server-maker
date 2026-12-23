@@ -25,7 +25,7 @@ This starts the local viewer and exports the URL it prints. Alternatively, provi
 npm run freefair -- deploy --url http://localhost:5173/ --name my-project
 ```
 
-Copy the printed **Portable HTML** file to share it. No Netlify account or deployment is needed. To export a build directly, use `npm run freefair -- deploy --dir dist`.
+The CLI automatically assigns a 12-character preview ID. Copy the printed **Portable HTML** file to share it. The ID does not create a public subdomain. No Netlify account or deployment is needed. To export a build directly, use `npm run freefair -- deploy --dir dist`.
 
 ## Optional viewer links
 
