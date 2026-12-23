@@ -27,7 +27,7 @@ export async function cleanExpired(config) {
     await rm(join(config.stateDir,'exports',item.name),{force:true});
     await rm(join(config.stateDir,'exports',item.name+'.url.txt'),{force:true});
   }
-  const next={exports:state.exports.filter(item=>item.expiresAt>Date.now())};
+  const next={...state,exports:state.exports.filter(item=>item.expiresAt>Date.now())};
   await writeState(config,next);
   return next;
 }

@@ -8,6 +8,7 @@ import { once } from 'node:events';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
+import { createPreviewId } from './id.js';
 import { snapshotUrl } from './snapshot.js';
 import { bundle } from './bundle.js';
 import { findLocalUrl } from './dev.js';
@@ -51,6 +52,9 @@ test('exports locally and cleans up local copies',async()=>{
     assert.match(result.stdout,/No Netlify deployment or API call/);
     const config=await loadConfig(configPath);
     const state=await readState(config);
+    assert.match(state.exports[0].id,/^[a-z0-9]{12}$/);
+    assert.equal(state.exports[0].name,state.exports[0].id+'.html');
+    assert.match(result.stdout,new RegExp('Preview ID: '+state.exports[0].id));
     const file=join(config.stateDir,'exports',state.exports[0].name);
     assert.match(await readFile(file,'utf8'),/Hello/);
     const link=await readFile(file+'.url.txt','utf8');
@@ -67,4 +71,10 @@ test('exports locally and cleans up local copies',async()=>{
 test('recognizes a development server URL',()=>{
   assert.equal(findLocalUrl('Local: http://localhost:5173/'),'http://localhost:5173/');
   assert.equal(findLocalUrl('Serving (http://127.0.0.1:3000/)'),'http://127.0.0.1:3000/');
+});
+
+test('generates 12-character lowercase alphanumeric preview IDs',()=>{
+  const ids=Array.from({length:100},createPreviewId);
+  for(const id of ids) assert.match(id,/^[a-z0-9]{12}$/);
+  assert.equal(new Set(ids).size,ids.length);
 });

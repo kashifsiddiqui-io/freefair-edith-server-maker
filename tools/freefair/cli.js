@@ -10,6 +10,7 @@ import { loadConfig, readState, writeState, cleanExpired } from './state.js';
 import { snapshotDirectory, snapshotUrl } from './snapshot.js';
 import { bundle } from './bundle.js';
 import { runDev } from './dev.js';
+import { createPreviewId } from './id.js';
 
 const self=fileURLToPath(import.meta.url), run=promisify(execFile);
 const args=process.argv.slice(2), command=args.shift() || 'help', options={};
@@ -50,6 +51,7 @@ async function main() {
     let monitoring=false;
     try {monitoring=alive(await readFile(join(config.stateDir,'watch.pid'),'utf8'));} catch {}
     console.log(JSON.stringify({monitoring,exports:state.exports.map(e=>({
+      id:e.id || e.name.replace(/\.html$/,''),
       file:join(config.stateDir,'exports',e.name),expiresAt:new Date(e.expiresAt).toISOString(),
       state:e.expiresAt>Date.now()?'active':'awaiting local cleanup'
     }))},null,2));
@@ -85,16 +87,24 @@ async function main() {
     else await snapshotDirectory(options.dir ? resolve(options.dir) : config.sourceDirectory,temp);
     const html=await bundle(temp);
     const name=(options.name || 'preview').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48) || 'preview';
-    const filename=name+'-'+Date.now().toString(36)+'.html';
     const expiresAt=Date.now()+ttl*60000;
     const payload=gzipSync(JSON.stringify({html,expiresAt})).toString('base64url');
     await mkdir(join(config.stateDir,'exports'),{recursive:true});
-    const file=join(config.stateDir,'exports',filename);
-    await writeFile(file,html);
+    let id, filename, file;
+    for (let attempt=0; attempt<10; attempt++) {
+      id=createPreviewId();
+      filename=id+'.html';
+      file=join(config.stateDir,'exports',filename);
+      try { await writeFile(file,html,{flag:'wx'}); break; }
+      catch(error) {
+        if(error.code!=='EEXIST' || attempt===9) throw error;
+      }
+    }
     const state=await cleanExpired(config);
     state.localUrl=options.url || state.localUrl;
-    state.exports.push({name:filename,expiresAt});
+    state.exports.push({name:filename,id,label:name,expiresAt});
     await writeState(config,state);
+    console.log('Preview ID: '+id);
     console.log('Portable HTML: '+file);
     console.log('Local cleanup: '+new Date(expiresAt).toISOString());
     const link=config.viewerUrl+'#p='+payload;
