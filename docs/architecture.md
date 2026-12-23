@@ -5,13 +5,12 @@ The frontend is static HTML, CSS and browser JavaScript. The build copies `src/`
 ```mermaid
 flowchart LR
     A["Local page or dist"] --> B["FreeFair CLI"]
-    B --> C["Portable HTML"]
-    B --> D["Netlify draft"]
-    D --> E["Public deploy URL"]
-    D --> F["Local expiry watcher"]
-    F --> G["Delete recorded draft"]
+    B --> C["Static ZIP"]
+    C --> D["Dropage upload"]
+    D --> E["Public URL and expiry"]
+    B --> F["Portable HTML export"]
 ```
 
-Portable exports embed supported assets. Optional viewer links contain the compressed snapshot and require a hosted viewer. A viewer timer controls display only.
+The CLI packages only the selected static output and sends it to Dropage. The provider assigns the public ID and expires the link. Local preview records contain the URL and expiry. Portable exports use a local cleanup watcher. A separately configured viewer can display compressed portable links.
 
-Netlify previews use the installed Netlify CLI from an isolated temporary directory containing the selected static files. The watcher stores the returned deploy and site IDs locally, then requests deletion at expiry. Cleanup requires the computer, network and CLI session to remain available. Credits and traffic are governed by the Netlify account.
+Legacy Netlify cleanup remains available for previously recorded drafts. New previews do not deploy to Netlify.
