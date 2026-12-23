@@ -23,3 +23,10 @@
 - Published the built `dist/` to the existing `freefair1` Netlify project.
 - Verified the live HTML and assets. Netlify adds an HTML comment at the edge.
 - The Edith monitor covers local previews only.
+
+## Public preview publisher
+
+- Added a development wrapper that reads the project's printed localhost URL.
+- Added static URL snapshots, public paths under freefair1 and local expiry monitoring.
+- Verified a live preview and homepage on Netlify with HTTP 200.
+- Cleanup requires a running local watcher and a successful production deploy.

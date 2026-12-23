@@ -6,7 +6,12 @@
   "description": "A static FreeFair preview studio for the Edith Server Maker workflow.",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node scripts/check.js"
+    "test": "node scripts/check.js",
+    "freefair": "node tools/freefair/cli.js",
+    "test:publisher": "node --test tools/freefair/*.test.js",
+    "dev": "npm run build && python3 -u -m http.server 5173 --bind 127.0.0.1 --directory dist"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -1,7 +1,7 @@
 const commands = {
   build: 'npm run build\nnpm test',
-  preview: 'npx --offline freefair deploy --dir dist',
-  monitor: 'npx --offline freefair status\nnpx --offline freefair watch --until-idle'
+  preview: 'npm run freefair -- deploy --url http://localhost:5173/ --name my-project',
+  monitor: 'npm run freefair -- status\nnpm run freefair -- watch --until-idle'
 };
 
 const command = document.querySelector('#command');

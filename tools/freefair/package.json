@@ -1,0 +1,20 @@
+{
+  "name": "freefair-preview-cli",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Publish temporary static snapshots under the FreeFair site.",
+  "bin": {
+    "freefair": "./cli.js"
+  },
+  "files": [
+    "cli.js",
+    "publisher.js",
+    "snapshot.js",
+    "README.md",
+    "dev.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

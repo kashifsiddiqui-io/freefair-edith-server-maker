@@ -9,7 +9,7 @@
 <p>
   <img alt="Static build" src="https://img.shields.io/badge/Build-static-31584e?style=flat-square">
   <img alt="Local preview 60 minutes" src="https://img.shields.io/badge/CLI_preview-60_minutes-31584e?style=flat-square">
-  <img alt="CLI reference 0.3.0" src="https://img.shields.io/badge/CLI_reference-0.3.0-31584e?style=flat-square">
+  <img alt="CLI reference 0.3.0" src="https://img.shields.io/badge/Publisher-0.4.0-31584e?style=flat-square">
 </p>
 
 **Live demo:** [freefair1.netlify.app](https://freefair1.netlify.app/) · [Command reference](https://freefair1.netlify.app/#commands)
@@ -30,76 +30,64 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The Python command is an optional local static file viewer. You can also open `dist/index.html` directly. Clipboard support depends on the browser and its context.
 
-## Workflow
+## Preview publishing
+
+The FreeFair publisher snapshots a running local page and its static assets, then publishes it at a path under [freefair1.netlify.app](https://freefair1.netlify.app/). The homepage stays in place. The existing Netlify CLI session is required.
+
+```sh
+# Start this project's dev viewer and publish its printed localhost URL
+npm run freefair -- dev --publish --name preview-studio
+
+# Or capture an already running local project
+npm run freefair -- deploy --url http://localhost:5173/ --name my-project
+
+# Inspect and watch local cleanup
+npm run freefair -- status
+npm run freefair -- watch --until-idle
+```
+
+A successful `--url` is remembered locally. Subsequent `deploy` commands reuse it. Configure `localUrl` in `freefair.config.json` or set `FREEFAIR_LOCAL_URL` to choose a source explicitly. Use `--dir dist` for a built static folder. With no URL configured, the command builds and uses `sourceDirectory`.
+
+The public URL takes the form `https://freefair1.netlify.app/previews/<name>-<id>/`. The [verified example](https://freefair1.netlify.app/previews/preview-studio-my04bcnw/) expires at 2026-12-23 13:37:37 UTC, subject to successful cleanup.
+
+### Expiry and publishing
+
+Edith starts a local watcher after publication. After 60 minutes it removes expired snapshots with a follow-up production deploy. Keep the computer and watcher running. If the watcher is offline or the deploy fails, the public files remain until cleanup succeeds. Each publication and cleanup may consume Netlify credits. No hosted expiry service is included.
+
+The publisher preserves `siteRoot` and active managed previews and stops if the site was changed outside the publisher. Run `npm run freefair -- sync` to publish changes to the homepage while preserving active previews. See [publisher details](tools/freefair/README.md).
 
 ```mermaid
 flowchart LR
-    A["Edit src/"] --> B["npm run build"]
-    B --> C["dist/ static files"]
-    C --> D["View in browser"]
-    C --> E["External FreeFair CLI"]
-    E --> F["Local Edith preview"]
-    E --> G["Status and watch"]
+    A["Local page or dist"] --> B["FreeFair snapshot"]
+    B --> C["Netlify freefair1 /previews/"]
+    B --> D["Edith local watcher"]
+    D --> E["Cleanup deploy at expiry"]
+    E --> C
 ```
-
-The site provides command examples and copy buttons. The external CLI creates local previews and monitors their lifecycle. The browser interface has no live connection to the mediator.
-
-## CLI preview
-
-Obtain the supplied `edith-server-maker-0.3.0.tgz` archive from your project materials. It is a separate tool and is not bundled in this frontend repository.
-
-```sh
-npm install --offline --no-save /absolute/path/to/edith-server-maker-0.3.0.tgz
-npm run build
-npx --offline freefair deploy --dir dist
-npx --offline freefair status
-npx --offline freefair watch --until-idle
-```
-
-The CLI prints a local URL and an expiry timestamp. Its local mediator serves a preview for 60 minutes and cleans up expired content while running. Keep the computer and mediator running for cleanup. The branded `*.preview.freefair.localhost` address is a local demonstration; use the printed loopback URL if your browser cannot resolve it.
-
-The CLI does not provide public hosting or deploy to Netlify. The [public demo](https://freefair1.netlify.app/) is a separate static deployment of `dist/` and has no automatic one-hour expiry. Public timed previews require a separate service.
 
 ## Architecture
-
-```mermaid
-flowchart TB
-    subgraph Repo["This repository"]
-      S["src/index.html, style.css, app.js"]
-      B["Node build script"]
-      D["dist/"]
-      S --> B --> D
-      D --> V["Browser"]
-    end
-    subgraph External["Separate local CLI"]
-      C["freefair deploy"]
-      M["Edith local mediator"]
-      W["freefair watch"]
-      C --> M
-      W --> M
-    end
-    D --> C
-    M --> P["Local preview URL"]
-```
 
 | Area | Responsibility |
 | --- | --- |
 | `src/` | Editable HTML, CSS and browser JavaScript |
 | `dist/` | Generated static website |
 | `scripts/` | Dependency-free build and asset checks |
+| `tools/freefair/` | Separate Node CLI for static snapshot publishing and cleanup |
+| `freefair.config.json` | Existing Netlify target and local paths |
 | `examples/hello/` | Minimal standalone static page |
-| `SKILL.md` | Instructions for working with this project |
-| `docs/` | Architecture and implementation notes |
+
+The browser application remains static. The CLI runs on the user's computer. URL capture supports one page and referenced static assets, with limitations for server routes and runtime data.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
 | `npm run build` | Rebuild `dist/` from `src/` |
-| `npm test` | Check required assets and build consistency |
-| `npx --offline freefair deploy --dir dist` | Create a local preview with the external CLI |
-| `npx --offline freefair status` | Print the local mediator status |
-| `npx --offline freefair watch --until-idle` | Monitor until local previews are cleaned up |
+| `npm test` | Check static assets and build consistency |
+| `npm run test:publisher` | Test snapshot and cleanup behavior with a simulated publisher |
+| `npm run freefair -- deploy --dir dist` | Publish a static folder under the configured site |
+| `npm run freefair -- status` | Inspect preview URLs, expiry and watcher state |
+| `npm run freefair -- sync` | Publish the homepage with active managed previews |
 
 ## Examples
 
@@ -107,7 +95,7 @@ Open `examples/hello/index.html` for a minimal page. The main studio also demons
 
 ## Project boundaries
 
-The repository contains no application backend, database, account flow or payment integration. The public demo is a static Netlify deployment of `dist/`. Local Edith previews remain separate. The build scripts use Node.js locally. The separate Edith CLI has its own local mediator and lifecycle.
+The website contains no application backend, database, account flow or payment integration. The public demo is a static Netlify deployment of `dist/`. Local Edith previews remain separate. The build scripts use Node.js locally. The separate Edith CLI has its own local mediator and lifecycle.
 
 ## Further reading
 

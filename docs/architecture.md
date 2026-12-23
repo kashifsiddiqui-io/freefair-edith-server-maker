@@ -1,26 +1,26 @@
 # Architecture
 
-## Static application
+## Website
 
-The browser loads `index.html`, `style.css` and `app.js` using relative paths. JavaScript changes the command example and provides clipboard feedback. All page content is local to the browser.
+The browser loads static HTML, CSS and JavaScript from `dist/`. The build copies `src/` to `dist/`. Command selectors and clipboard feedback run in the browser.
+
+## Publisher
 
 ```mermaid
 sequenceDiagram
-    participant B as Browser
-    participant P as Static files
-    B->>P: Request index.html
-    P-->>B: HTML
-    B->>P: Request style.css and app.js
-    P-->>B: CSS and JavaScript
-    B->>B: Update command examples locally
+    participant C as FreeFair CLI
+    participant L as Local page or dist
+    participant N as Netlify freefair1
+    participant W as Edith local watcher
+    C->>L: Read static snapshot
+    C->>N: Publish homepage and managed previews
+    N-->>C: Deployment confirmed
+    C->>W: Start local watcher
+    W->>N: Publish cleanup after expiry
 ```
 
-## Build
+The CLI captures a local HTML page and its referenced static assets, or copies a selected build directory. It publishes the configured homepage and active previews together. Preview state and snapshots live in the ignored `.freefair/` folder.
 
-The dependency-free Node build copies `src/` into `dist/`. The generated directory can be viewed with any static file server. The check script verifies the required files and confirms the generated files match the source.
+The watcher runs on the user's computer and retries failed cleanup. Public files remain available until a cleanup deployment succeeds. Each deploy may consume Netlify credits. Server-side routes and runtime API data are outside URL snapshot scope.
 
-## External CLI
-
-The separately distributed Edith CLI collects the selected static output and creates a preview with its local mediator. The mediator handles the one-hour lifetime and local cleanup. The CLI's status and watch commands report its state. The browser application does not communicate with the mediator.
-
-A public preview service would require a separately operated hosting and expiry system. This repository includes no such service.
+The separate Edith 0.3 local mediator can still be used for local-only previews. It does not publish to Netlify.
