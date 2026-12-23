@@ -1,17 +1,17 @@
 # Architecture
 
-The website is static HTML, CSS and browser JavaScript. The Node build copies `src/` into `dist/`.
+The frontend is static HTML, CSS and browser JavaScript. The build copies `src/` to `dist/`.
 
 ```mermaid
 flowchart LR
-    A["Local page or build"] --> B["CLI snapshot"]
+    A["Local page or dist"] --> B["FreeFair CLI"]
     B --> C["Portable HTML"]
-    B --> D["Optional viewer link"]
-    B --> E["Local cleanup watcher"]
+    B --> D["Netlify draft"]
+    D --> E["Public deploy URL"]
+    D --> F["Local expiry watcher"]
+    F --> G["Delete recorded draft"]
 ```
 
-The exporter embeds supported static assets in a single HTML document. The optional link contains gzip-compressed HTML in its URL fragment. A separately hosted `share.html` can display it in a browser.
+Portable exports embed supported assets. Optional viewer links contain the compressed snapshot and require a hosted viewer. A viewer timer controls display only.
 
-No hosted service or Netlify API integration is included. The local watcher cleans generated files only. Shared content persists in recipient copies and URL fragments. Viewer expiry is a display rule.
-
-The CLI cannot create nested Netlify subdomains. Hosting the viewer and serving its traffic depend on the chosen provider.
+Netlify previews use the installed Netlify CLI from an isolated temporary directory containing the selected static files. The watcher stores the returned deploy and site IDs locally, then requests deletion at expiry. Cleanup requires the computer, network and CLI session to remain available. Credits and traffic are governed by the Netlify account.
