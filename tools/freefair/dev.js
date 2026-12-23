@@ -22,7 +22,7 @@ export function runDev(config, options, self) {
       publishTask=new Promise((done,fail)=>{
         const child=spawn(process.execPath,args,{stdio:'inherit',env:process.env});
         child.on('error',fail);
-        child.on('exit',code=>code===0 ? done() : fail(new Error('Preview publication failed.')));
+        child.on('exit',code=>code===0 ? done() : fail(new Error('Preview export failed.')));
       });
       publishTask.catch(error=>console.error('FreeFair: '+error.message));
     };

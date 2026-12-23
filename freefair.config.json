@@ -1,7 +1,5 @@
 {
-  "siteId": "162cd477-7124-4267-b06c-1df38bcaa63a",
-  "siteUrl": "https://freefair1.netlify.app",
-  "siteRoot": "dist",
+  "viewerUrl": "https://freefair1.netlify.app/share.html",
   "sourceDirectory": "dist",
   "ttlMinutes": 60
 }

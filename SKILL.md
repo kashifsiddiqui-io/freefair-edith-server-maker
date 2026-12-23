@@ -1,23 +1,15 @@
 ---
-name: freefair-preview-publisher
-description: Build, publish and monitor temporary FreeFair static previews using the project CLI.
+name: freefair-portable-preview
+description: Export a portable static FreeFair preview and monitor local cleanup without hosting deployments.
 ---
 
-# FreeFair Preview Publisher
+# FreeFair portable preview
 
-## Workflow
+1. Work from the folder containing `freefair.config.json`.
+2. Run `npm run build` and `npm test`.
+3. Use `npm run freefair -- dev --share --name my-project` to start the dev viewer and export its printed URL.
+4. For an existing local server, use `npm run freefair -- deploy --url http://localhost:5173/ --name my-project`, substituting its actual URL.
+5. Return the portable HTML file. A generated viewer link requires an already-hosted `share.html`; do not describe it as live without verification.
+6. Check `npm run freefair -- status`. The local watcher removes generated local exports at expiry.
 
-1. Work from the repository containing `freefair.config.json`.
-2. Run `npm run build` and `npm test` after changing the frontend.
-3. For a running local project, use `npm run freefair -- deploy --url http://localhost:5173/ --name my-project`, replacing the URL with the one printed by the development server.
-4. To start the project and publish its printed URL automatically, use `npm run freefair -- dev --publish --name my-project`.
-5. Return the printed public preview URL and expiry. Check `npm run freefair -- status`.
-6. Leave the local watcher running through cleanup. Restart it with `npm run freefair -- watch --until-idle` if needed.
-
-## Publishing notes
-
-A successful `--url` is remembered locally. The next `deploy` reuses it. Use `--dir dist` to select static output instead. The publisher targets the configured freefair1 site and preserves its homepage and managed previews.
-
-Each publish and cleanup uses a Netlify production deploy and may consume credits. Expired files remain public until a successful cleanup deploy. The computer and signed-in Netlify CLI session must remain available. The site has no hosted expiry backend.
-
-Use `npm run freefair -- sync` after rebuilding homepage changes. The publisher stops if the live deployment changed outside its recorded state. See `tools/freefair/README.md` for limitations.
+The CLI makes no Netlify deployments or API calls. It cannot provision subdomains. Viewer expiry only controls display and does not erase shared payloads.

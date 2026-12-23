@@ -14,7 +14,7 @@ Cormorant Garamond at weight 300 supplies the light editorial display face. Inte
 - Three cards explain build, preview and monitoring.
 - Command selectors update the terminal example and the copy action.
 - Navigation collapses on smaller screens. The page includes keyboard focus states and reduced-motion support.
-- The public demo serves the contents of `dist/` at [freefair1.netlify.app](https://freefair1.netlify.app/).
+- The earlier public demo was hosted at freefair1.netlify.app. The portable export workflow does not deploy it.
 
 ## Build
 

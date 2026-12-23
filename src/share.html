@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeFair — Shared preview</title>
+<style>
+body{margin:0;font:15px system-ui,sans-serif;background:#f5f5f5;color:#292524}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid #e7e5e4}
+strong{font-size:18px}#status{color:#4e4e4e}iframe{display:block;width:100%;height:calc(100vh - 62px);border:0}
+</style>
+</head>
+<body>
+<header><strong>FreeFair Preview</strong><span id="status" role="status">Loading preview…</span></header>
+<iframe id="preview" title="Shared website preview" hidden></iframe>
+<script>
+const statusLabel=document.querySelector('#status');
+const frame=document.querySelector('#preview');
+let timer, revision=0;
+async function render() {
+  const current=++revision;
+  clearTimeout(timer);
+  frame.hidden=true;frame.removeAttribute('src');
+  try {
+    const encoded=new URLSearchParams(location.hash.slice(1)).get('p');
+    if(!encoded) {statusLabel.textContent='Open a FreeFair preview link to view a snapshot.';return;}
+    statusLabel.textContent='Loading preview…';
+    const base64=encoded.replace(/-/g,'+').replace(/_/g,'/');
+    const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const data=JSON.parse(await new Response(stream).text());
+    if(current!==revision) return;
+    if(!Number.isFinite(data.expiresAt) || typeof data.html!=='string') throw new Error();
+    const tick=()=>{
+      if(Date.now()>=data.expiresAt) {
+        frame.hidden=true;frame.removeAttribute('src');statusLabel.textContent='Preview display period ended.';return;
+      }
+      timer=setTimeout(tick,Math.min(data.expiresAt-Date.now()+100,60000));
+    };
+    if(Date.now()>=data.expiresAt) {tick();return;}
+    frame.src='data:text/html;charset=utf-8,'+encodeURIComponent(data.html);
+    frame.hidden=false;statusLabel.textContent='Display until '+new Date(data.expiresAt).toLocaleString();
+    tick();
+  } catch {if(current===revision) statusLabel.textContent='Unable to open this preview link in this browser.';}
+}
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>

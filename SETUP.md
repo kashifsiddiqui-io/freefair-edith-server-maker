@@ -1,94 +1,57 @@
-# Mac setup and public preview guide
+# Mac setup
 
-## Requirements
+Install [Node.js](https://nodejs.org/en/download) 20 or newer and [Git](https://git-scm.com/download/mac). Python 3 is used by the included development viewer.
 
-| Tool | Purpose |
-| --- | --- |
-| [Node.js](https://nodejs.org/en/download) 20+ and npm | Build and run the publisher |
-| [Git](https://git-scm.com/download/mac) | Clone the repository |
-| Netlify CLI | Publish to the existing freefair1 project using your signed-in session |
-| Python 3 | Run this repository's optional development viewer |
-| Safari or Chrome | View the site and preview |
+## Open the project
 
-## 1. Open the project
-
-Open Terminal with Command–Space, then clone the repository.
+Open Terminal using Command–Space, then run
 
 ```sh
 git clone https://github.com/kashifsiddiqui-io/freefair-edith-server-maker.git
 cd freefair-edith-server-maker
-node --version
-npm --version
-npm install -g netlify-cli
-netlify login
-```
-
-Use your existing Netlify account with access to freefair1. The publisher uses the CLI session and does not require a token in the repository.
-
-## 2. Build and publish
-
-Start the included local viewer and publish its printed localhost URL automatically.
-
-```sh
 npm run build
 npm test
-npm run freefair -- dev --publish --name preview-studio
 ```
 
-The command prints a **Public preview** URL under `https://freefair1.netlify.app/previews/` and an expiry time. The viewer continues running in Terminal. The public snapshot remains available independently of the viewer until cleanup succeeds.
+## Export a preview
 
-### Studio view
+```sh
+npm run freefair -- dev --share --name my-project
+```
 
-![Preview Studio on macOS](docs/screenshots/studio-macos.png)
-
-## 3. Capture an existing local project
-
-If your development server is already running, provide its URL once. Replace the example with the URL printed by your server.
+This starts the local viewer and exports the URL it prints. Alternatively, provide an existing local URL once
 
 ```sh
 npm run freefair -- deploy --url http://localhost:5173/ --name my-project
 ```
 
-A successful URL is remembered in the local `.freefair/` folder. Run `npm run freefair -- deploy` to capture it again. You can also set `localUrl` in `freefair.config.json` or set `FREEFAIR_LOCAL_URL`. Use `--dir dist` to select a built folder explicitly.
+Copy the printed **Portable HTML** file to share it. No Netlify account or deployment is needed. To export a build directly, use `npm run freefair -- deploy --dir dist`.
 
-The [public demo](https://freefair1.netlify.app/) remains the site homepage. The CLI publishes snapshots at separate paths. The [verified test preview](https://freefair1.netlify.app/previews/preview-studio-my04bcnw/) expires at 2026-12-23 13:37:37 UTC, subject to successful cleanup.
+## Optional viewer links
 
-### Command reference
+The CLI writes an optional `.url.txt` file containing a compressed snapshot in the URL fragment. It works only if the configured `viewerUrl` already hosts the supplied `share.html`. The default FreeFair viewer has not been deployed by this project. Hosting and traffic can incur costs at the chosen host.
 
-The [live command section](https://freefair1.netlify.app/#commands) offers Build, Preview and Monitor examples.
+The viewer's display timer does not erase shared content. Anyone with the link can retain the encoded snapshot. The default local cleanup period is 60 minutes.
 
-![Preview command in the Studio](docs/screenshots/commands-macos.png)
-
-## 4. Monitor cleanup
+## Monitor local cleanup
 
 ```sh
 npm run freefair -- status
 npm run freefair -- watch --until-idle
 ```
 
-The publisher starts Edith's local watcher automatically. Keep the computer running through expiry. The watcher removes expired snapshots with a follow-up production deploy. If the computer is offline or a deploy fails, the files remain public until cleanup succeeds. Each publish and cleanup may consume Netlify credits.
-
-![Monitor commands in the Studio](docs/screenshots/monitor-macos.png)
-
-## 5. Update the homepage
-
-After editing `src/` and building, use the following command to publish the updated homepage while retaining managed previews. This requires an existing publisher state.
-
-```sh
-npm run build
-npm run freefair -- sync
-```
+The CLI starts a local watcher by default. Keep the computer running for cleanup. Shared copies remain available independently.
 
 ## Troubleshooting
 
-| Issue | What to check |
-| --- | --- |
-| Netlify CLI fails | Confirm `netlify login` completed and the account has access to freefair1. |
-| Local URL no longer works | Pass the current URL with `--url`. |
-| Site changed outside the publisher | Reconcile the live homepage and local publisher state before publishing again. |
-| Cleanup is pending | Check `.freefair/watch.log` and restart `watch --until-idle` if needed. |
-| Dynamic content is missing | URL mode captures one HTML page and referenced static assets. Use a static build with `--dir` for more complex apps. |
+- If a development page needs a build, run its build command and export with `--dir dist`.
+- If the viewer link is too long, share the HTML file.
+- If a viewer link fails, confirm its configured host serves `share.html` and the browser supports gzip decompression.
+- External assets, unbundled module imports and server-dependent routes need a self-contained static build.
 
-## Screenshot notes
+## Screenshots
 
-Images show the site in Chrome on macOS. They are browser viewport captures without the toolbar. Press Command–Shift–4, then Space, to capture a window on your own Mac.
+These macOS Chrome captures show the Studio interface from the earlier hosted version. The current source contains the portable-export workflow described above.
+
+![Studio view](docs/screenshots/studio-macos.png)
+![Command reference](docs/screenshots/commands-macos.png)

@@ -1,24 +1,19 @@
-# FreeFair preview publisher
+# FreeFair portable exporter
 
-This CLI publishes a static snapshot under `https://freefair1.netlify.app/previews/`. It uses the installed Netlify CLI and the existing account session. It does not run a hosted backend.
-
-Run from the repository with `npm run freefair -- deploy`, or install this folder locally and run `freefair deploy`. The configuration file is `freefair.config.json`. Set `localUrl` there, set `FREEFAIR_LOCAL_URL`, or pass `--url http://localhost:PORT/`. A successful `--url` is remembered locally for subsequent runs. Without a configured URL the CLI builds and uses `sourceDirectory`. Use `--dir dist` to explicitly select static output.
-
-The URL mode captures one HTML page and its referenced static assets. Server-side routes, runtime API data, arbitrary navigation and dynamic imports are outside the snapshot scope. Use the built output for applications that need a build step. Vite development pages require a production build.
+Export a local static page as one HTML file with its CSS, scripts, images and fonts embedded. No hosting service, Netlify CLI or account is required for the export.
 
 ```sh
+npm run freefair -- dev --share --name my-project
 npm run freefair -- deploy --url http://localhost:5173/ --name my-project
+npm run freefair -- deploy --dir dist
 npm run freefair -- status
 npm run freefair -- watch --until-idle
-npm run freefair -- sync
 ```
 
-The default lifetime is 60 minutes. The CLI starts a local watcher after publishing. Keep the computer and watcher running so it can publish a cleanup deployment after expiry. If the computer is offline, the public files remain available until a later successful cleanup. Each publish and cleanup is a Netlify production deploy and may consume usage credits. The watcher retries failed cleanup. Run `watch --until-idle` again if it stops.
+A successful URL is remembered in the local `.freefair/` directory. `dev --share` starts the project's dev command and reads its printed localhost URL. For an already-running server, provide its URL once. Framework dev pages may need a production build.
 
-The publisher preserves the configured site root and active managed previews. It stops if the live deployment changed outside the publisher. Reconcile the local base and deployment state before continuing. Do not run multiple independent publishers against the same site. The CLI targets the configured freefair1 project only.
+The CLI writes a portable HTML file and, when short enough, a compressed viewer link in a `.url.txt` file. Set `viewerUrl` in `freefair.config.json` to an already-hosted copy of `share.html`. The included default points at the FreeFair site, but this repository does not deploy the viewer or verify it is hosted. The link embeds the content. It is not an access-controlled or remotely deleted file.
 
-## Automatic development command
+The default 60-minute timer applies to local export cleanup and the viewer's display. The local watcher must be running for local cleanup. Shared copies and encoded payloads persist. Long links may be truncated by chat apps. Use the HTML file when a link is too long.
 
-Run `npm run freefair -- dev --publish --name my-project` to start the project's `npm run dev` command. The wrapper reads the localhost URL printed by the dev server and publishes it once. It keeps the development command running in the terminal. Without `--publish`, it only starts the viewer.
-
-For a server already running outside the wrapper, provide its URL once with `--url`. The publisher cannot identify an arbitrary running project without a configured or printed URL.
+The CLI does not deploy to Netlify or contact its API. A viewer hosted on Netlify can still consume hosting resources when served.
