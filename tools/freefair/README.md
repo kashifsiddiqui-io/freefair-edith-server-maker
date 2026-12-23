@@ -1,16 +1,14 @@
 # FreeFair preview CLI
 
-Export a portable HTML file or create an explicitly approved Netlify draft from static output.
-
 ```sh
-npm run freefair -- deploy --dir dist
-npm run freefair -- preview --site freefair1 --dir dist --ttl 60
-npm run freefair -- preview --site freefair1 --url http://localhost:5173/ --ttl 60
+npm run freefair -- deploy --dir dist --ttl 60
+npm run freefair -- deploy --url http://localhost:5173/ --ttl 60
 npm run freefair -- status
+npm run freefair -- export --dir dist
 ```
 
-Netlify previews require an existing site and an installed, signed-in Netlify CLI. Set `FREEFAIR_NETLIFY_BIN` if the executable is outside your command path. The preview command creates a draft without publishing to the production URL. Netlify assigns the public URL.
+Deploy and preview upload the selected static files as a ZIP to Dropage. The service returns the public URL and expiry. No Netlify CLI is needed for new previews.
 
-The local watcher attempts to delete each recorded draft after the requested period. Keep the computer running and the Netlify CLI signed in. Failures are retried, so expiry is best effort. Deploys and traffic may use Netlify credits.
+Supported lifetimes in minutes are 60, 360, 1440, 10080 and 20160. Dropage limits archives to 30 MB and 50 files. Public links expire at the provider's scheduled time. Uploaded files are retained for 30 days after upload.
 
-The offline command creates a 12-character filename ID. Its optional viewer link requires an already-hosted compatible `share.html`. Viewer expiry controls display only and does not erase shared copies.
+Export creates a portable HTML file locally. An optional viewer link requires an explicitly configured hosted `viewerUrl`. The local watcher removes expired local exports while running.

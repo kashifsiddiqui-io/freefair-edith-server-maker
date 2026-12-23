@@ -11,7 +11,8 @@ import { snapshotDirectory, snapshotUrl } from './snapshot.js';
 import { bundle } from './bundle.js';
 import { runDev } from './dev.js';
 import { createPreviewId } from './id.js';
-import { deployNetlifyPreview, cleanNetlifyExpired, listNetlifyPreviews } from './netlify-preview.js';
+import { cleanNetlifyExpired, listNetlifyPreviews } from './netlify-preview.js';
+import { deployDropagePreview, listDropagePreviews } from './dropage-preview.js';
 
 const self=fileURLToPath(import.meta.url), run=promisify(execFile);
 const args=process.argv.slice(2), command=args.shift() || 'help', options={};
@@ -41,19 +42,19 @@ async function startWatch(config, netlify=false) {
 
 async function main() {
   if(command==='help' || command==='--help') {
-    console.log('freefair deploy [--url http://localhost:PORT/ | --dir dist] [--name NAME] [--ttl MINUTES]\nfreefair dev --share\nfreefair status|watch [--until-idle]\nfreefair preview --site SITE [--dir dist | --url http://localhost:PORT/] [--ttl 60]\nPreview creates a Netlify draft and starts local expiry monitoring.');
+    console.log('freefair deploy [--url http://localhost:PORT/ | --dir dist] [--ttl 60]\nfreefair dev --share\nfreefair status|watch [--until-idle]\nfreefair preview [--dir dist | --url http://localhost:PORT/] [--ttl 60]\nDeploy and preview upload static files to Dropage. Use export for offline HTML.');
     return;
   }
   const config=await loadConfig(options.config || 'freefair.config.json');
   if(command==='dev') {await runDev(config,options,self);return;}
-  if(command==='sync') throw new Error('Use preview for an explicitly requested Netlify draft.');
+  if(command==='sync') throw new Error('Use deploy for a Dropage preview.');
   if(command==='status') {
     const state=await readState(config);
     let monitoring=false;
     try {monitoring=alive(await readFile(join(config.stateDir,'watch.pid'),'utf8'));} catch {}
     let netlifyMonitoring=false;
     try {netlifyMonitoring=alive(await readFile(join(config.stateDir,'netlify-watch.pid'),'utf8'));} catch {}
-    console.log(JSON.stringify({monitoring,netlifyMonitoring,netlifyPreviews:await listNetlifyPreviews(config),exports:state.exports.map(e=>({
+    console.log(JSON.stringify({monitoring,netlifyMonitoring,dropagePreviews:await listDropagePreviews(config),netlifyPreviews:await listNetlifyPreviews(config),exports:state.exports.map(e=>({
       id:e.id || e.name.replace(/\.html$/,''),
       file:join(config.stateDir,'exports',e.name),expiresAt:new Date(e.expiresAt).toISOString(),
       state:e.expiresAt>Date.now()?'active':'awaiting local cleanup'
@@ -77,8 +78,7 @@ async function main() {
     try {
       do {
         const state=await cleanExpired(config);
-        const previews=await cleanNetlifyExpired(config);
-        if(options.untilIdle && !state.exports.length && !previews) return;
+        if(options.untilIdle && !state.exports.length) return;
         await delay(15000);
       } while(true);
     } finally {
@@ -88,24 +88,23 @@ async function main() {
   if(command!=='deploy' && command!=='export' && command!=='preview') throw new Error('Unknown command. Run freefair help.');
   if(options.url && options.dir) throw new Error('Choose either --url or --dir.');
   const ttl=Number(options.ttl || config.ttlMinutes || 60);
-  if(!Number.isInteger(ttl) || ttl<1 || ttl>1440) throw new Error('TTL must be 1–1440 minutes.');
-  if(command==='preview') {
-    if(options.noWatch) throw new Error('Netlify previews require the cleanup watcher.');
-    const site=options.site || config.netlifySite;
+  if(!Number.isInteger(ttl) || ttl<1) throw new Error('TTL must be a positive integer.');
+  if(command==='preview' || command==='deploy') {
+    if(options.site) throw new Error('Dropage assigns the public URL automatically. Remove --site.');
     const dir=options.dir ? resolve(options.dir) : undefined;
     if(!options.url && !dir && !options.noBuild) {
       let pkg={};
       try {pkg=JSON.parse(await readFile(join(config.root,'package.json'),'utf8'));} catch {}
       if(pkg.scripts?.build) await run(process.platform==='win32'?'npm.cmd':'npm',['run','build'],{cwd:config.root,timeout:180000});
     }
-    const record=await deployNetlifyPreview(config,{url:options.url,dir,ttl,site});
-    await startWatch(config,true);
-    console.log('Netlify preview: '+record.url);
-    console.log('Deploy ID: '+record.deployId);
-    console.log('Cleanup scheduled: '+new Date(record.expiresAt).toISOString());
-    console.log('Keep this computer and the watcher running for cleanup.');
+    const record=await deployDropagePreview(config,{url:options.url,dir,ttl});
+    console.log('Dropage preview: '+record.url);
+    console.log('Preview ID: '+record.id);
+    console.log('Public link expires: '+new Date(record.expiresAt).toISOString());
+    console.log('Dropage manages expiry. Files are retained for up to 30 days.');
     return;
   }
+  if(ttl>1440) throw new Error('Offline export TTL must be 1–1440 minutes.');
   let packageUrl;
   try {packageUrl=JSON.parse(await readFile(join(config.root,'package.json'),'utf8')).freefair?.localUrl;} catch {}
   const saved=await readState(config);
@@ -140,16 +139,17 @@ async function main() {
     console.log('Preview ID: '+id);
     console.log('Portable HTML: '+file);
     console.log('Local cleanup: '+new Date(expiresAt).toISOString());
-    const link=config.viewerUrl+'#p='+payload;
-    if(link.length<=200000) {
-      const linkFile=file+'.url.txt';
-      await writeFile(linkFile,link);
-      console.log('Viewer link (requires a hosted share.html): '+linkFile);
-      console.log('Viewer address: '+config.viewerUrl+' (not checked or deployed)');
-      if(link.length<=4000) console.log('Candidate link: '+link);
-    } else console.log('Link exceeds 200,000 characters. Share the HTML file instead.');
+    if(config.viewerUrl) {
+      const link=config.viewerUrl+'#p='+payload;
+      if(link.length<=200000) {
+        const linkFile=file+'.url.txt';
+        await writeFile(linkFile,link);
+        console.log('Viewer link (requires a hosted share.html): '+linkFile);
+        if(link.length<=4000) console.log('Candidate link: '+link);
+      } else console.log('Link exceeds 200,000 characters. Share the HTML file instead.');
+    }
     if(!options.noWatch) await startWatch(config);
-    console.log('No Netlify deployment or API call was made.');
+    console.log('Portable export complete. No hosting upload was made.');
   } finally {await rm(temp,{recursive:true,force:true});}
 }
 main().catch(error=>{console.error('FreeFair: '+error.message);process.exitCode=1;});

@@ -48,8 +48,8 @@ test('exports locally and cleans up local copies',async()=>{
     const configPath=join(temp,'freefair.config.json');
     await writeFile(configPath,JSON.stringify({sourceDirectory:'dist',viewerUrl:'https://example.com/share.html'}));
     const cli=new URL('./cli.js',import.meta.url).pathname;
-    const result=await run(process.execPath,[cli,'deploy','--config',configPath,'--dir',join(temp,'dist'),'--no-watch']);
-    assert.match(result.stdout,/No Netlify deployment or API call/);
+    const result=await run(process.execPath,[cli,'export','--config',configPath,'--dir',join(temp,'dist'),'--no-watch']);
+    assert.match(result.stdout,/No hosting upload was made/);
     const config=await loadConfig(configPath);
     const state=await readState(config);
     assert.match(state.exports[0].id,/^[a-z0-9]{12}$/);

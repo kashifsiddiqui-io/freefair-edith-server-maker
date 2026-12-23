@@ -7,7 +7,7 @@ export async function loadConfig(path) {
   const root=resolve(file,'..');
   return {...config,file,root,stateDir:join(root,'.freefair'),
     sourceDirectory:resolve(root,config.sourceDirectory || 'dist'),
-    viewerUrl:config.viewerUrl || 'https://freefair1.netlify.app/share.html'};
+    viewerUrl:config.viewerUrl || undefined};
 }
 export async function readState(config) {
   try { return JSON.parse(await readFile(join(config.stateDir,'exports.json'),'utf8')); }

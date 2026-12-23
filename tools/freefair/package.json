@@ -1,9 +1,9 @@
 {
   "name": "freefair-preview-cli",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
-  "description": "Export portable previews or create monitored Netlify drafts.",
+  "description": "Deploy static Dropage previews or export portable HTML.",
   "bin": {
     "freefair": "./cli.js"
   },
@@ -16,7 +16,9 @@
     "dev.js",
     "share.html",
     "id.js",
-    "netlify-preview.js"
+    "netlify-preview.js",
+    "archive.js",
+    "dropage-preview.js"
   ],
   "engines": {
     "node": ">=20"
