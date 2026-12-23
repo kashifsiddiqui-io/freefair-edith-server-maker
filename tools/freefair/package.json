@@ -1,9 +1,9 @@
 {
   "name": "freefair-preview-cli",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
-  "description": "Export portable FreeFair previews without hosting API calls.",
+  "description": "Export portable previews or create monitored Netlify drafts.",
   "bin": {
     "freefair": "./cli.js"
   },
@@ -15,7 +15,8 @@
     "README.md",
     "dev.js",
     "share.html",
-    "id.js"
+    "id.js",
+    "netlify-preview.js"
   ],
   "engines": {
     "node": ">=20"

@@ -11,6 +11,7 @@ import { snapshotDirectory, snapshotUrl } from './snapshot.js';
 import { bundle } from './bundle.js';
 import { runDev } from './dev.js';
 import { createPreviewId } from './id.js';
+import { deployNetlifyPreview, cleanNetlifyExpired, listNetlifyPreviews } from './netlify-preview.js';
 
 const self=fileURLToPath(import.meta.url), run=promisify(execFile);
 const args=process.argv.slice(2), command=args.shift() || 'help', options={};
@@ -20,17 +21,17 @@ while(args.length) {
   else if(key==='--no-watch') options.noWatch=true;
   else if(key==='--share' || key==='--publish') options.publish=true;
   else if(key==='--no-build') options.noBuild=true;
-  else if(['--config','--url','--dir','--name','--ttl'].includes(key) && args.length) options[key.slice(2)]=args.shift();
+  else if(['--config','--url','--dir','--name','--ttl','--site'].includes(key) && args.length) options[key.slice(2)]=args.shift();
   else throw new Error('Unknown or incomplete option: '+key);
 }
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const alive=pid=>{try{process.kill(Number(pid),0);return true;}catch{return false;}};
 
-async function startWatch(config) {
-  const pidFile=join(config.stateDir,'watch.pid');
+async function startWatch(config, netlify=false) {
+  const pidFile=join(config.stateDir,netlify?'netlify-watch.pid':'watch.pid');
   try {if(alive(await readFile(pidFile,'utf8'))) return;} catch {}
-  const log=await open(join(config.stateDir,'watch.log'),'a');
-  const child=spawn(process.execPath,[self,'watch','--until-idle','--config',config.file],{
+  const log=await open(join(config.stateDir,netlify?'netlify-watch.log':'watch.log'),'a');
+  const child=spawn(process.execPath,[self,netlify?'watch-netlify':'watch','--until-idle','--config',config.file],{
     detached:true,stdio:['ignore',log.fd,log.fd],env:process.env
   });
   child.unref();
@@ -40,39 +41,71 @@ async function startWatch(config) {
 
 async function main() {
   if(command==='help' || command==='--help') {
-    console.log('freefair deploy [--url http://localhost:PORT/ | --dir dist] [--name NAME] [--ttl MINUTES]\nfreefair dev --share\nfreefair status|watch [--until-idle]\nExports portable HTML and an optional viewer link. No Netlify deploys.');
+    console.log('freefair deploy [--url http://localhost:PORT/ | --dir dist] [--name NAME] [--ttl MINUTES]\nfreefair dev --share\nfreefair status|watch [--until-idle]\nfreefair preview --site SITE [--dir dist | --url http://localhost:PORT/] [--ttl 60]\nPreview creates a Netlify draft and starts local expiry monitoring.');
     return;
   }
   const config=await loadConfig(options.config || 'freefair.config.json');
   if(command==='dev') {await runDev(config,options,self);return;}
-  if(command==='sync') throw new Error('Publishing is disabled. This CLI never deploys to Netlify.');
+  if(command==='sync') throw new Error('Use preview for an explicitly requested Netlify draft.');
   if(command==='status') {
     const state=await readState(config);
     let monitoring=false;
     try {monitoring=alive(await readFile(join(config.stateDir,'watch.pid'),'utf8'));} catch {}
-    console.log(JSON.stringify({monitoring,exports:state.exports.map(e=>({
+    let netlifyMonitoring=false;
+    try {netlifyMonitoring=alive(await readFile(join(config.stateDir,'netlify-watch.pid'),'utf8'));} catch {}
+    console.log(JSON.stringify({monitoring,netlifyMonitoring,netlifyPreviews:await listNetlifyPreviews(config),exports:state.exports.map(e=>({
       id:e.id || e.name.replace(/\.html$/,''),
       file:join(config.stateDir,'exports',e.name),expiresAt:new Date(e.expiresAt).toISOString(),
       state:e.expiresAt>Date.now()?'active':'awaiting local cleanup'
     }))},null,2));
     return;
   }
-  if(command==='watch') {
-    const pidFile=join(config.stateDir,'watch.pid');
+  if(command==='watch-netlify') {
+    const pidFile=join(config.stateDir,'netlify-watch.pid');
     try {
       do {
-        const state=await cleanExpired(config);
-        if(options.untilIdle && !state.exports.length) return;
+        const remaining=await cleanNetlifyExpired(config);
+        if(options.untilIdle && !remaining) return;
         await delay(15000);
       } while(true);
     } finally {
       try {if((await readFile(pidFile,'utf8')).trim()===String(process.pid)) await rm(pidFile);} catch {}
     }
   }
-  if(command!=='deploy' && command!=='export') throw new Error('Unknown command. Run freefair help.');
+  if(command==='watch') {
+    const pidFile=join(config.stateDir,'watch.pid');
+    try {
+      do {
+        const state=await cleanExpired(config);
+        const previews=await cleanNetlifyExpired(config);
+        if(options.untilIdle && !state.exports.length && !previews) return;
+        await delay(15000);
+      } while(true);
+    } finally {
+      try {if((await readFile(pidFile,'utf8')).trim()===String(process.pid)) await rm(pidFile);} catch {}
+    }
+  }
+  if(command!=='deploy' && command!=='export' && command!=='preview') throw new Error('Unknown command. Run freefair help.');
   if(options.url && options.dir) throw new Error('Choose either --url or --dir.');
   const ttl=Number(options.ttl || config.ttlMinutes || 60);
   if(!Number.isInteger(ttl) || ttl<1 || ttl>1440) throw new Error('TTL must be 1–1440 minutes.');
+  if(command==='preview') {
+    if(options.noWatch) throw new Error('Netlify previews require the cleanup watcher.');
+    const site=options.site || config.netlifySite;
+    const dir=options.dir ? resolve(options.dir) : undefined;
+    if(!options.url && !dir && !options.noBuild) {
+      let pkg={};
+      try {pkg=JSON.parse(await readFile(join(config.root,'package.json'),'utf8'));} catch {}
+      if(pkg.scripts?.build) await run(process.platform==='win32'?'npm.cmd':'npm',['run','build'],{cwd:config.root,timeout:180000});
+    }
+    const record=await deployNetlifyPreview(config,{url:options.url,dir,ttl,site});
+    await startWatch(config,true);
+    console.log('Netlify preview: '+record.url);
+    console.log('Deploy ID: '+record.deployId);
+    console.log('Cleanup scheduled: '+new Date(record.expiresAt).toISOString());
+    console.log('Keep this computer and the watcher running for cleanup.');
+    return;
+  }
   let packageUrl;
   try {packageUrl=JSON.parse(await readFile(join(config.root,'package.json'),'utf8')).freefair?.localUrl;} catch {}
   const saved=await readState(config);
